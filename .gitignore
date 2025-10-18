@@ -95,6 +95,7 @@ temp/
 
 # Supabase
 .supabase/
+supabase/.temp/
 
 # Playwright
 test-results/
