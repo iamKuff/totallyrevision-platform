@@ -1,0 +1,113 @@
+import { test, expect } from '@playwright/test'
+
+test.describe('Homepage', () => {
+  test('should load homepage successfully', async ({ page }) => {
+    await page.goto('/')
+    
+    await expect(page).toHaveTitle(/TotallyRevision/)
+    await expect(page.locator('h1')).toContainText('Welcome to TotallyRevision')
+  })
+
+  test('should navigate to games page', async ({ page }) => {
+    await page.goto('/')
+    
+    await page.click('text=Start Playing')
+    await expect(page).toHaveURL('/games')
+  })
+
+  test('should show sign up modal when clicking sign up', async ({ page }) => {
+    await page.goto('/')
+    
+    await page.click('text=Sign Up')
+    await expect(page.locator('text=Join the Fun!')).toBeVisible()
+  })
+})
+
+test.describe('Authentication', () => {
+  test('should show sign in form', async ({ page }) => {
+    await page.goto('/')
+    
+    await page.click('text=Sign In')
+    await expect(page.locator('text=Welcome Back!')).toBeVisible()
+    await expect(page.locator('input[type="email"]')).toBeVisible()
+    await expect(page.locator('input[type="password"]')).toBeVisible()
+  })
+
+  test('should validate required fields', async ({ page }) => {
+    await page.goto('/')
+    
+    await page.click('text=Sign Up')
+    await page.click('text=Create Account')
+    
+    // Should show validation errors
+    await expect(page.locator('text=Please fill in all fields')).toBeVisible()
+  })
+})
+
+test.describe('Games Page', () => {
+  test('should load games page', async ({ page }) => {
+    await page.goto('/games')
+    
+    await expect(page.locator('h1')).toContainText('Choose Your Game')
+    await expect(page.locator('text=Word Battle')).toBeVisible()
+    await expect(page.locator('text=Math Rush')).toBeVisible()
+    await expect(page.locator('text=Memory Master')).toBeVisible()
+  })
+
+  test('should show create room modal', async ({ page }) => {
+    await page.goto('/games')
+    
+    await page.click('text=Create Room')
+    await expect(page.locator('text=Create Room')).toBeVisible()
+    await expect(page.locator('input[placeholder="Enter room name..."]')).toBeVisible()
+  })
+})
+
+test.describe('Responsive Design', () => {
+  test('should be mobile responsive', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 })
+    await page.goto('/')
+    
+    // Check that mobile navigation works
+    await expect(page.locator('text=TotallyRevision')).toBeVisible()
+  })
+})
+
+test.describe('Accessibility', () => {
+  test('should have proper heading structure', async ({ page }) => {
+    await page.goto('/')
+    
+    const h1 = page.locator('h1')
+    await expect(h1).toHaveCount(1)
+    
+    const headings = page.locator('h1, h2, h3, h4, h5, h6')
+    const headingCount = await headings.count()
+    expect(headingCount).toBeGreaterThan(0)
+  })
+
+  test('should have alt text for images', async ({ page }) => {
+    await page.goto('/')
+    
+    const images = page.locator('img')
+    const imageCount = await images.count()
+    
+    for (let i = 0; i < imageCount; i++) {
+      const img = images.nth(i)
+      const alt = await img.getAttribute('alt')
+      expect(alt).toBeTruthy()
+    }
+  })
+
+  test('should be keyboard navigable', async ({ page }) => {
+    await page.goto('/')
+    
+    // Tab through interactive elements
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Tab')
+    
+    // Check that focus is visible
+    const focusedElement = page.locator(':focus')
+    await expect(focusedElement).toBeVisible()
+  })
+})
